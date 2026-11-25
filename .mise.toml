@@ -23,10 +23,19 @@ description = "Play seeded bot games and print a balance report, e.g. `mise run 
 run = '''sh -c './gradlew -q simulate ${1:+"--args=$*"}' --'''
 
 [tasks.tunnel]
-description = "Expose the local server (start it first with `mise run server`) through a free 60-minute Pinggy tunnel, e.g. `mise run tunnel -- --password secret` (login user: player)"
+description = "Start the game server and expose it through a free 60-minute Pinggy tunnel, e.g. `mise run tunnel -- --password secret` (login user: player)"
 usage = 'flag "-p --password <password>" help="Protect the tunnel with basic auth: user `player`, this password"'
+# The server runs in the background and stops with the tunnel; the tunnel opens once the server answers.
 # Pinggy reads basic auth as the remote command `b:<user>:<password>`; without a password the tunnel is open
 run = '''
+./gradlew run &
+server=$!
+trap 'kill $server 2>/dev/null; wait $server 2>/dev/null' EXIT INT TERM
+until curl -s -o /dev/null http://localhost:8080/; do
+  kill -0 $server 2>/dev/null || { echo "Game server stopped before it was ready" >&2; exit 1; }
+  sleep 1
+done
+echo "Game server is up on http://localhost:8080, opening tunnel"
 ssh -p 443 -R0:localhost:8080 -o ServerAliveInterval=30 -o StrictHostKeyChecking=accept-new \
   free.pinggy.io ${usage_password:+"b:player:${usage_password}"}
 '''
