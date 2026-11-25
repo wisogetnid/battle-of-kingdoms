@@ -21,3 +21,12 @@ run = "./gradlew run"
 description = "Play seeded bot games and print a balance report, e.g. `mise run simulate -- --games 5000 --seed 42`"
 # sh hands mise's trailing arguments to Gradle as one --args string, and none when there are none
 run = '''sh -c './gradlew -q simulate ${1:+"--args=$*"}' --'''
+
+[tasks.tunnel]
+description = "Expose the local server (start it first with `mise run server`) through a free 60-minute Pinggy tunnel, e.g. `mise run tunnel -- --password secret` (login user: player)"
+usage = 'flag "-p --password <password>" help="Protect the tunnel with basic auth: user `player`, this password"'
+# Pinggy reads basic auth as the remote command `b:<user>:<password>`; without a password the tunnel is open
+run = '''
+ssh -p 443 -R0:localhost:8080 -o ServerAliveInterval=30 -o StrictHostKeyChecking=accept-new \
+  free.pinggy.io ${usage_password:+"b:player:${usage_password}"}
+'''
