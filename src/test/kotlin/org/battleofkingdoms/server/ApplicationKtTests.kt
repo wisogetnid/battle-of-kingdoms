@@ -9,9 +9,7 @@ import io.ktor.http.contentType
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class ApplicationKtTests {
 
@@ -93,54 +91,5 @@ class ApplicationKtTests {
         val gameId = api.createGame(players = 3, host = "anna")
 
         assertError(HttpStatusCode.BadRequest, client.get("/games/$gameId"))
-    }
-
-    @Test
-    fun `a waiting game shows the lobby and no actions`() = apiTest { api ->
-        val gameId = api.createGame(players = 3, host = "anna")
-
-        val view = api.view(gameId, "anna")
-
-        assertEquals(gameId, view["gameId"].asText())
-        assertEquals("WAITING_FOR_PLAYERS", view["phase"].asText())
-        assertEquals(0, view["turn"].asInt())
-        assertEquals(3, view["victoryPointsToWin"].asInt())
-        assertTrue(view["availableActions"].isEmpty)
-    }
-
-    @Test
-    fun `a started game shows my hand, the pot, and build-up actions`() = apiTest { api ->
-        val gameId = api.startGame("anna", "ben", "cleo")
-
-        val view = api.view(gameId, "anna")
-
-        assertEquals("BUILD_UP", view["phase"].asText())
-        assertEquals(1, view["turn"].asInt())
-        assertEquals(1, view["pot"].asInt())
-        assertEquals("anna", view["me"]["name"].asText())
-        assertEquals(1, view["me"]["hand"]["HORDE"].asInt())
-        val resources = listOf("WOOD", "IRON", "ESSENCE").sumOf { view["me"]["hand"].path(it).asInt(0) }
-        assertEquals(2, resources)
-        assertEquals(listOf("TRADE", "UPGRADE", "READY"), view["availableActions"].map { it.asText() })
-        val tier1 = mapOf("WOOD" to "BOW", "IRON" to "SWORD", "ESSENCE" to "MAGE")
-        val affordable = tier1.filterKeys { view["me"]["hand"].has(it) }.values.sortedBy { tier1.values.indexOf(it) }
-        assertEquals(affordable, view["affordableUpgrades"].map { it.asText() })
-        assertTrue(view["battleLog"].isEmpty)
-        assertTrue(view["winner"].isNull)
-    }
-
-    @Test
-    fun `a view never contains another player's hand`() = apiTest { api ->
-        val gameId = api.startGame("anna", "ben", "cleo")
-
-        val view = api.view(gameId, "anna")
-
-        val others = view["others"]
-        assertEquals(listOf("ben", "cleo"), others.map { it["name"].asText() })
-        others.forEach { other ->
-            assertEquals(setOf("name", "vp", "handSize", "acted", "artifacts"), other.fieldNames().asSequence().toSet())
-            assertEquals(3, other["handSize"].asInt()) // 1 Horde + 2 resources
-        }
-        assertFalse(view.toString().contains("commits"))
     }
 }

@@ -1,4 +1,26 @@
 {
+  "0. waiting for players (anna)" : {
+    "gameId" : "<gameId>",
+    "phase" : "WAITING_FOR_PLAYERS",
+    "turn" : 0,
+    "pot" : 0,
+    "victoryPointsToWin" : 3,
+    "me" : {
+      "name" : "anna",
+      "hand" : { },
+      "upgradedThisTurn" : { },
+      "vp" : 0,
+      "acted" : false,
+      "artifacts" : [ ],
+      "drawnArtifact" : null
+    },
+    "others" : [ ],
+    "availableActions" : [ ],
+    "battleLog" : [ ],
+    "winner" : null,
+    "affordableUpgrades" : [ ],
+    "artifactsInStack" : 4
+  },
   "1. build-up, turn 1 (anna)" : {
     "gameId" : "<gameId>",
     "phase" : "BUILD_UP",
@@ -314,6 +336,87 @@
     } ],
     "winner" : null,
     "affordableUpgrades" : [ "SWORD", "MAGE" ],
+    "artifactsInStack" : 3
+  },
+  "6. build-up, turn 2, anna's artifact is public (ben)" : {
+    "gameId" : "<gameId>",
+    "phase" : "BUILD_UP",
+    "turn" : 2,
+    "pot" : 1,
+    "victoryPointsToWin" : 3,
+    "me" : {
+      "name" : "ben",
+      "hand" : {
+        "ESSENCE" : 2,
+        "HORDE" : 1,
+        "IRON" : 1,
+        "WOOD" : 1
+      },
+      "upgradedThisTurn" : { },
+      "vp" : 0,
+      "acted" : false,
+      "artifacts" : [ ],
+      "drawnArtifact" : null
+    },
+    "others" : [ {
+      "name" : "anna",
+      "vp" : 0,
+      "handSize" : 5,
+      "acted" : false,
+      "artifacts" : [ "TRANSMUTER_STONE" ]
+    }, {
+      "name" : "cleo",
+      "vp" : 0,
+      "handSize" : 6,
+      "acted" : false,
+      "artifacts" : [ ]
+    } ],
+    "availableActions" : [ "TRADE", "UPGRADE", "READY" ],
+    "battleLog" : [ {
+      "pot" : 1,
+      "winner" : "anna",
+      "prize" : "TRANSMUTER_STONE",
+      "armies" : {
+        "anna" : {
+          "army" : {
+            "BOW" : 1
+          },
+          "score" : 1,
+          "casualties" : { },
+          "survivors" : {
+            "BOW" : 1
+          },
+          "vpGained" : 0
+        },
+        "ben" : {
+          "army" : {
+            "HORDE" : 1
+          },
+          "score" : -1,
+          "casualties" : {
+            "HORDE" : 1
+          },
+          "survivors" : { },
+          "vpGained" : 0
+        },
+        "cleo" : {
+          "army" : { },
+          "score" : 0,
+          "casualties" : { },
+          "survivors" : { },
+          "vpGained" : 0
+        }
+      },
+      "duels" : [ {
+        "players" : [ "anna", "ben" ],
+        "strengths" : {
+          "anna" : 2,
+          "ben" : 1
+        }
+      } ]
+    } ],
+    "winner" : null,
+    "affordableUpgrades" : [ "BOW", "SWORD", "MAGE" ],
     "artifactsInStack" : 3
   }
 }

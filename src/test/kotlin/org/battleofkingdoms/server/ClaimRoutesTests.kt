@@ -15,22 +15,14 @@ private val ALL_ARTIFACTS = GameConfig(artifacts = Artifact.entries)
 class ClaimRoutesTests {
 
     @Test
-    fun `only the winner sees the drawn artifact and can claim`() = apiTest(ALL_ARTIFACTS) { api ->
+    fun `no one but the winner sees the drawn artifact`() = apiTest(ALL_ARTIFACTS) { api ->
         val gameId = annaWins(api)
 
-        val anna = api.view(gameId, "anna")
-        val drawn = anna["me"]["drawnArtifact"].asText()
+        val drawn = api.view(gameId, "anna")["me"]["drawnArtifact"].asText()
 
-        assertEquals("CLAIM", anna["phase"].asText())
         assertTrue(drawn in Artifact.entries.map { it.name })
-        assertEquals(listOf("CLAIM"), anna["availableActions"].map { it.asText() })
-        assertEquals(4, anna["artifactsInStack"].asInt())
-        assertTrue(anna["battleLog"].single()["prize"].isNull)
         listOf("ben", "cleo").forEach { name ->
-            val view = api.view(gameId, name)
-            assertTrue(view["me"]["drawnArtifact"].isNull)
-            assertTrue(view["availableActions"].isEmpty)
-            assertFalse(view.toString().contains(drawn), "$name must not see the drawn $drawn")
+            assertFalse(api.view(gameId, name).toString().contains(drawn), "$name must not see the drawn $drawn")
         }
     }
 
@@ -48,24 +40,6 @@ class ClaimRoutesTests {
             val view = api.view(gameId, name)
             assertEquals("VICTORY_POINT", view["battleLog"].single()["prize"].asText())
             assertFalse(view.toString().contains(declined), "$name's view names the declined $declined")
-        }
-    }
-
-    @Test
-    fun `a taken artifact is public`() = apiTest(ALL_ARTIFACTS) { api ->
-        val gameId = annaWins(api)
-        val drawn = api.view(gameId, "anna")["me"]["drawnArtifact"].asText()
-
-        val mine = claim(api, gameId, "anna", "ARTIFACT")
-
-        assertEquals(listOf(drawn), mine["me"]["artifacts"].map { it.asText() })
-        assertEquals(0, mine["me"]["vp"].asInt())
-        assertTrue(mine["me"]["drawnArtifact"].isNull)
-        listOf("ben", "cleo").forEach { name ->
-            val view = api.view(gameId, name)
-            assertEquals(3, view["artifactsInStack"].asInt())
-            assertEquals(drawn, view["battleLog"].single()["prize"].asText())
-            assertEquals(listOf(drawn), others(view, "anna")["artifacts"].map { it.asText() })
         }
     }
 

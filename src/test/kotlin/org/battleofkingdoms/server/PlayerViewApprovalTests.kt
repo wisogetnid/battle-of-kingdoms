@@ -17,9 +17,13 @@ class PlayerViewApprovalTests {
 
     @Test
     fun `player views through a seeded game`() = apiTest { api ->
-        val gameId = api.startGame("anna", "ben", "cleo")
+        val gameId = api.createGame(players = 3, host = "anna")
         val snapshots = linkedMapOf<String, JsonNode>()
 
+        snapshots["0. waiting for players (anna)"] = api.view(gameId, "anna")
+
+        api.join(gameId, "ben")
+        api.join(gameId, "cleo")
         snapshots["1. build-up, turn 1 (anna)"] = api.view(gameId, "anna")
 
         val upgrade = api.view(gameId, "anna")["affordableUpgrades"].first().asText()
@@ -35,6 +39,7 @@ class PlayerViewApprovalTests {
 
         ok(api.post("/games/$gameId/players/anna/claim", mapOf("take" to "ARTIFACT")))
         snapshots["5. build-up, turn 2 (anna)"] = api.view(gameId, "anna")
+        snapshots["6. build-up, turn 2, anna's artifact is public (ben)"] = api.view(gameId, "ben")
 
         val json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(snapshots).replace(gameId, "<gameId>")
         verifyApproved("$json\n", Path.of("src/test/approved/player-views.json"))

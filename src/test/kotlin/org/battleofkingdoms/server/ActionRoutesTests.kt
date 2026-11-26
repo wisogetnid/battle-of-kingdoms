@@ -3,7 +3,6 @@ package org.battleofkingdoms.server
 import com.fasterxml.jackson.databind.JsonNode
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
-import org.battleofkingdoms.game.GameConfig
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -12,22 +11,6 @@ import kotlin.test.assertTrue
 private val PLAYERS = arrayOf("anna", "ben", "cleo")
 
 class ActionRoutesTests {
-
-    @Test
-    fun `an upgrade spends a Horde and the resource and returns my view`() = apiTest { api ->
-        val gameId = api.startGame(*PLAYERS)
-        val before = api.view(gameId, "anna")["me"]["hand"]
-        val (into, resource) = affordableUpgrade(before)
-
-        val response = api.upgrade(gameId, "anna", into)
-
-        assertEquals(HttpStatusCode.OK, response.status)
-        val hand = TestApi.json(response)["me"]["hand"]
-        assertEquals(0, hand.path("HORDE").asInt(0))
-        assertEquals(1, hand[into].asInt())
-        assertEquals(before[resource].asInt() - 1, hand.path(resource).asInt(0))
-        assertEquals(1, TestApi.json(response)["me"]["upgradedThisTurn"][into].asInt())
-    }
 
     @Test
     fun `a tier-2 upgrade of a unit created this turn is a bad request`() = apiTest { api ->
@@ -128,17 +111,6 @@ class ActionRoutesTests {
     }
 
     @Test
-    fun `when everyone is ready the battle starts`() = apiTest { api ->
-        val gameId = api.startGame(*PLAYERS)
-
-        allReady(api, gameId)
-
-        val view = api.view(gameId, "anna")
-        assertEquals("BATTLE", view["phase"].asText())
-        assertEquals(listOf("COMMIT_ARMY"), view["availableActions"].map { it.asText() })
-    }
-
-    @Test
     fun `committing more than I own, a negative count, or an unknown creature is a bad request`() = apiTest { api ->
         val gameId = api.startGame(*PLAYERS)
         allReady(api, gameId)
@@ -175,42 +147,8 @@ class ActionRoutesTests {
         assertTrue("\"army\"" !in bens.toString())
     }
 
-    @Test
-    fun `after the battle everyone sees all armies in the battle log`() = apiTest(GameConfig(artifacts = emptyList())) { api ->
-        val gameId = api.startGame(*PLAYERS)
-        tradeAllResources(api, gameId, "anna") // 1 Horde + 2 traded
-        allReady(api, gameId)
-
-        api.commit(gameId, "anna", mapOf("HORDE" to 3))
-        api.commit(gameId, "ben", mapOf("HORDE" to 1))
-        api.commit(gameId, "cleo", emptyMap())
-
-        val view = api.view(gameId, "ben")
-        val entry = view["battleLog"].single()
-        assertEquals("anna", entry["winner"].asText())
-        assertEquals(1, entry["pot"].asInt())
-        assertEquals(3, entry["armies"]["anna"]["army"]["HORDE"].asInt())
-        assertEquals(2, entry["armies"]["anna"]["score"].asInt()) // +2 against ben; cleo sat out
-        val annaVsBen = entry["duels"].single { it["players"].map { p -> p.asText() } == listOf("anna", "ben") }
-        assertEquals(3, annaVsBen["strengths"]["anna"].asInt())
-        assertEquals(1, annaVsBen["strengths"]["ben"].asInt())
-        assertEquals(1, entry["duels"].size()) // cleo committed nothing, so only anna and ben duel
-        assertEquals(0, entry["armies"]["cleo"]["score"].asInt())
-        assertEquals(1, entry["armies"]["anna"]["casualties"]["HORDE"].asInt())
-        assertTrue(entry["armies"]["cleo"]["army"].isEmpty)
-        assertEquals("BUILD_UP", view["phase"].asText())
-        assertEquals(2, view["turn"].asInt())
-    }
-
     private suspend fun allReady(api: TestApi, gameId: String) =
         PLAYERS.forEach { api.post("/games/$gameId/players/$it/ready") }
-
-    private suspend fun tradeAllResources(api: TestApi, gameId: String, name: String) {
-        val hand = api.view(gameId, name)["me"]["hand"]
-        listOf("WOOD", "IRON", "ESSENCE").forEach { resource ->
-            repeat(hand.path(resource).asInt(0)) { api.trade(gameId, name, resource) }
-        }
-    }
 
     private fun annaHandSize(view: JsonNode): Int =
         view["others"].single { it["name"].asText() == "anna" }["handSize"].asInt()
