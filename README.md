@@ -15,8 +15,8 @@ and upgrading units along three lines that counter each other. Then everyone sec
 part of their army to one battle, where every army duels every other. The winner takes a
 victory point or an artifact with a lasting power; the first to 3 VP wins.
 
-The full rules live in the game itself: start the server (below) and open
-`http://localhost:8080/rules`, linked from every page. They are generated from the server's
+The full rules are in [RULES.md](RULES.md), and in the game itself at
+`http://localhost:8080/rules`, linked from every page. Both are generated from the game's
 settings, so the numbers you read are the ones you play with.
 
 # Running a session

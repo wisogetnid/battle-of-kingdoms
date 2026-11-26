@@ -345,6 +345,7 @@ Test:    mise run test                # ./gradlew test
 Build:   mise run build               # ./gradlew build
 Run:     mise run server              # ./gradlew run, serves on http://localhost:8080
 Gradle:  mise run gradle -- <args>    # any other Gradle invocation
+Accept:  mise run accept              # approve changed approval-test output, e.g. RULES.md
 Play:    open http/playtest.http in IntelliJ and run the requests top to bottom
 ```
 
@@ -352,6 +353,7 @@ Play:    open http/playtest.http in IntelliJ and run the requests top to bottom
 ```
 .mise.toml                          → Java 21 pin
 SPEC.md                             → this spec (SPEC-web-ui.md: the web UI)
+RULES.md                            → player rules, generated from rules/ by an approval test
 docs/ideas/                         → one-pagers and the long-term vision
 http/playtest.http                  → scripted local game for manual play
 src/main/kotlin/org/battleofkingdoms/
@@ -360,6 +362,7 @@ src/main/kotlin/org/battleofkingdoms/
   cards/     → Card, creatures (lines, tiers, counters), resources (Wood, Iron, Essence), artifacts
   player/    → Player state (hand, units upgraded this turn, VP, artifacts, acted flag)
   server/    → Ktor module, routes, request/response DTOs, GameServer registry
+  rules/     → player rules as one document built from GameConfig, rendered to /rules and RULES.md
   web/       → web UI (separate spec)
 src/main/resources/                 → application.conf, logback.xml
 src/test/kotlin/org/battleofkingdoms/

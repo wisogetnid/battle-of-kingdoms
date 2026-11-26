@@ -46,3 +46,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Approval tests: pending output, approve with `mise run accept` ###
+*.received.*
+*.received

@@ -13,6 +13,20 @@ run = "./gradlew build"
 description = "Run all tests"
 run = "./gradlew test"
 
+[tasks.accept]
+description = "Approve every pending approval-test output: turns each `X.received.ext` into `X.ext`"
+# Approval tests write `X.received.ext` next to the approved `X.ext` when the output changed
+run = '''
+found=0
+for f in $(find . \( -path ./.git -o -path ./build -o -path ./.gradle \) -prune -o -type f \( -name '*.received.*' -o -name '*.received' \) -print); do
+  approved=$(printf '%s' "$f" | sed 's/\.received\(\.[^./]*\)\{0,1\}$/\1/')
+  mv "$f" "$approved"
+  echo "Accepted $approved"
+  found=1
+done
+[ $found = 1 ] || echo "Nothing to accept"
+'''
+
 [tasks.server]
 description = "Start the game server on http://localhost:8080"
 run = "./gradlew run"

@@ -34,8 +34,13 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    // Approval tests compare against committed files; re-run them when those change
+    inputs.files("RULES.md").withPropertyName("approvedFiles")
     testLogging {
-        events("passed", "skipped", "failed", "standardOut", "standardError")
+        // Only failures, with their message; a green run prints nothing per test
+        events("skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = false
     }
 }
 
