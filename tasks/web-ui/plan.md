@@ -1,6 +1,6 @@
 # Plan: Text Web UI (Stage 2 client)
 
-Spec: [SPEC-web-ui.md](../../SPEC-web-ui.md) · Tasks: [todo.md](todo.md)
+Spec: [specs/web-ui.md](../../specs/web-ui.md) · Tasks: [todo.md](todo.md)
 
 Phase 1 (W1–W3) is delivered. Phase 2 runs alongside Iteration 4
 ([tasks/plan.md](../plan.md)); neither plan edits the other's tasks. Iteration 4 changes
@@ -77,7 +77,7 @@ with armies, scores, casualties, VP gained and duels.
 **W6. Full game and docs.** Seeded 3-player game played through the UI POSTs to
 `GAME_OVER`; README "Play in the browser" section.
 
-**Checkpoint B:** all 7 success criteria in SPEC-web-ui.md met, including a manual full
+**Checkpoint B:** all 7 success criteria in specs/web-ui.md met, including a manual full
 game in three tabs.
 
 ## Risks and mitigations

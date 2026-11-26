@@ -6,7 +6,7 @@ import org.battleofkingdoms.rules.Span.Text
 
 /**
  * The rules for players, the only full copy. Every number comes from [config], so the rules match the
- * game. Rendered as the `/rules` page and as `RULES.md`.
+ * game. Rendered as the `/rules` page and as `docs/rules/RULES.md`.
  */
 fun rules(config: GameConfig) = RulesDocument(
     title = "Battle of Kingdoms: How to Play",

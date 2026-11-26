@@ -1,6 +1,6 @@
 # Todo: Artifacts (Iteration 5)
 
-Plan: [plan.md](plan.md) · Spec: [SPEC.md](../SPEC.md)
+Plan: [plan.md](plan.md) · Spec: [specs/core.md](../specs/core.md)
 
 ## Phase 0 — Playtest rebalance
 - [x] **B1. New bonus table in the engine**
@@ -17,9 +17,9 @@ Plan: [plan.md](plan.md) · Spec: [SPEC.md](../SPEC.md)
 - [x] **B3. Only committed armies fight**
   - Acceptance: a player who commits nothing sits out — no duels, score 0, no casualties, and nobody scores against them; duels are a round robin among committed players only; a lone committer wins uncontested (score 0, no duels, loses `floor(n / 2)`); nobody committing means no winner; the playtest's case (anna 3 Horde vs bob Horde + Mage, cleo empty) is a 3:3 tie with no winner; the battle log page shows "cleo sat out"; tests that counted duels against empty armies are rewritten to the new rule
   - Verify: `mise run build`
-  - Files: `battle/Battle.kt`, `web/Pages.kt`, `BattleTests.kt`, `ActionRoutesTests.kt`, `e2e/EndToEndMultiplayerTest.kt`, `web/WebRoutesTests.kt`, plus SPEC.md, SPEC-web-ui.md, README.md, `http/playtest.http`
+  - Files: `battle/Battle.kt`, `web/Pages.kt`, `BattleTests.kt`, `ActionRoutesTests.kt`, `e2e/EndToEndMultiplayerTest.kt`, `web/WebRoutesTests.kt`, plus specs/core.md, specs/web-ui.md, README.md, `http/playtest.http`
 
-### Checkpoint 0 — build green; the bonus table in SPEC.md, README and the playtest agree; empty armies sit out
+### Checkpoint 0 — build green; the bonus table in specs/core.md, README and the playtest agree; empty armies sit out
 
 ## Phase 1 — Rules in the engine
 - [x] **T1. A tie gives nothing; the game awards the VP**
@@ -56,7 +56,7 @@ Plan: [plan.md](plan.md) · Spec: [SPEC.md](../SPEC.md)
   - Files: `game/GameConfig.kt`, `game/GameConfigTests.kt`, `game/FullGameTests.kt`, `e2e/EndToEndMultiplayerTest.kt`
   - Status: until the web UI has a claim form, its army handler takes the VP for the winner, so the web UI plays as if there were no artifacts
 
-### Checkpoint B — build green; SPEC.md criteria 1–6, 8 and 9 met
+### Checkpoint B — build green; specs/core.md criteria 1–6, 8 and 9 met
 
 ## Phase 3 — Play and docs
 - [ ] **T7. Playtest and docs**
@@ -64,4 +64,4 @@ Plan: [plan.md](plan.md) · Spec: [SPEC.md](../SPEC.md)
   - Verify: run `mise run server`, replay `http/playtest.http` and compare with the comments; `grep -rni "roll" README.md http` finds no rollover
   - Files: `http/playtest.http`, `README.md`, `docs/ideas/battle-of-kingdoms-core-loop.md`, `docs/ideas/full-game-vision.md`
 
-### Checkpoint C — all 10 SPEC.md success criteria met
+### Checkpoint C — all 10 specs/core.md success criteria met

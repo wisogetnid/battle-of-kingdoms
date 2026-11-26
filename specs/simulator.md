@@ -1,6 +1,6 @@
 # Spec: Battle of Kingdoms — Bot Simulator
 
-**Status:** Spec approved; plan and tasks in `tasks/simulator/` ([plan](tasks/simulator/plan.md) · [todo](tasks/simulator/todo.md)).
+**Status:** Spec approved; plan and tasks in `tasks/simulator/` ([plan](../tasks/simulator/plan.md) · [todo](../tasks/simulator/todo.md)).
 
 ## Objective
 A headless simulator, run on demand, that plays many seeded games between simple

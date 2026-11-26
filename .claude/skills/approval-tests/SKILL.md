@@ -13,7 +13,7 @@ Background and decisions: `docs/intent/approval-tests.md`.
 
 Use an approval test when the output is **text** and its **whole content** matters:
 
-- Generated docs: `RULES.md` (the first one), any future per-section rules files
+- Generated docs: `docs/rules/RULES.md` (the first one), any future per-section rules files
 - JSON: API responses / player-view DTOs for a seeded game, config or data files the code writes
 - HTML pages rendered by `web/` for a fixed game state
 - Human-readable reports and logs: battle logs, simulator reports for a fixed seed
@@ -33,7 +33,7 @@ verifyApproved(actual = render(...), approved = Path.of("src/test/approved/playe
   approved file is missing, it writes `X.received.ext` next to `X.ext` and fails with a diff and the hint
   to run `mise run accept`. Paths are relative to the project directory.
 - **Where the approved file lives:**
-  - Files people read (docs like `RULES.md`): at their real location, with their real name.
+  - Files people read (docs like `docs/rules/RULES.md`): at their real location, with their real name.
   - Test-only snapshots (JSON, HTML, logs): under `src/test/approved/`, named after what they show.
 - **Register the approved file as a test input** in `build.gradle.kts` (`tasks.test { inputs.files(...) }`),
   or Gradle skips the tests as up to date when only the approved file changed. Add `src/test/approved`

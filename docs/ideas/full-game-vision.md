@@ -1,7 +1,7 @@
 # Battle of Kingdoms — Full Game Vision (beyond the current iteration)
 
 Consolidated from the retired `ai-docs/` (Game Design v2.0, Card Design, High-Level Design,
-System Architecture, Agent Workflow) and `ai-tasks/`. **[SPEC.md](../../SPEC.md) is the source
+System Architecture, Agent Workflow) and `ai-tasks/`. **[specs/core.md](../../specs/core.md) is the source
 of truth** for what is built; this file only keeps ideas worth revisiting once the core loop
 ([battle-of-kingdoms-core-loop.md](battle-of-kingdoms-core-loop.md)) has proven fun.
 
@@ -35,7 +35,7 @@ Further flavour ideas (supporters, diplomacy, weapons/armour) live in the
 
 ## Architecture ideas
 
-Adopted into SPEC.md: the three-layer architecture with a pure domain and DTO-only views, and
+Adopted into specs/core.md: the three-layer architecture with a pure domain and DTO-only views, and
 the list of available actions in the player view.
 
 | Idea (System Architecture) | Status | Notes |
@@ -52,6 +52,6 @@ the list of available actions in the player view.
 ## Development workflow
 
 `AGENT_WORKFLOW.md` (clarify → context packet in `ai-tasks/` → strict red-green-refactor) is
-**replaced** by the spec-driven flow: `SPEC.md` → `tasks/plan.md` → `tasks/todo.md` →
+**replaced** by the spec-driven flow: `specs/core.md` → `tasks/plan.md` → `tasks/todo.md` →
 incremental implementation with tests per task. Neither its clarify-first rule nor strict
 test-first was adopted; the spec's "Ask first" boundaries cover decisions that need the user.

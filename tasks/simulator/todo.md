@@ -1,6 +1,6 @@
 # Todo: Bot Simulator
 
-Plan: [plan.md](plan.md) · Spec: [SPEC-simulator.md](../../SPEC-simulator.md)
+Plan: [plan.md](plan.md) · Spec: [specs/simulator.md](../../specs/simulator.md)
 
 Paths below are relative to `src/main/kotlin/org/battleofkingdoms/simulator/` and
 `src/test/kotlin/org/battleofkingdoms/simulator/`.
@@ -42,6 +42,6 @@ Paths below are relative to `src/main/kotlin/org/battleofkingdoms/simulator/` an
 - [ ] **S7. Docs and wrap-up**
   - Acceptance: README gains a short "Simulating games" section (`mise run simulate`, the flags, how to read ratio and the marker, ±2 points of noise at 2,000 games); the default run takes under 30 s (time noted in the commit message); spec status set to delivered
   - Verify: `mise run build`; `time mise run simulate`
-  - Files: `README.md`, `SPEC-simulator.md`
+  - Files: `README.md`, `specs/simulator.md`
 
-**Checkpoint B:** all 9 success criteria in SPEC-simulator.md met; 16 strategies in the report.
+**Checkpoint B:** all 9 success criteria in specs/simulator.md met; 16 strategies in the report.

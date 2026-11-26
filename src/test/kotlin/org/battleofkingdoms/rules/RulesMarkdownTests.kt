@@ -11,7 +11,7 @@ class RulesMarkdownTests {
     fun `RULES md matches the rules generated from the default settings`() {
         val preamble = "<!-- Generated from the game's default settings by RulesMarkdownTests. Don't edit by hand: " +
             "change the rules in src/main/kotlin/org/battleofkingdoms/rules/Rules.kt, run the tests and `mise run accept`. -->"
-        verifyApproved(toMarkdown(rules(GameConfig()), preamble), Path.of("RULES.md"))
+        verifyApproved(toMarkdown(rules(GameConfig()), preamble), Path.of("docs/rules/RULES.md"))
     }
 
     @Test

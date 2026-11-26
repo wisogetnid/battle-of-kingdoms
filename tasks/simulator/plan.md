@@ -1,6 +1,6 @@
 # Plan: Bot Simulator
 
-Spec: [SPEC-simulator.md](../../SPEC-simulator.md) · Tasks: [todo.md](todo.md)
+Spec: [specs/simulator.md](../../specs/simulator.md) · Tasks: [todo.md](todo.md)
 
 All work happens in a new `simulator` package plus the `simulate` task in
 `build.gradle.kts` and `.mise.toml`. No engine, server or web file changes. `PlayerView`
@@ -83,7 +83,7 @@ developer chose 4-player tables only and at most one seat per build plan; after 
 **S7. Docs and wrap-up.** A README section "Simulating games", a timing check of the
 default run (< 30 s), and the spec status set to delivered.
 
-**Checkpoint B:** all 9 success criteria in SPEC-simulator.md met; 16 strategies in the
+**Checkpoint B:** all 9 success criteria in specs/simulator.md met; 16 strategies in the
 report.
 
 ## Risks

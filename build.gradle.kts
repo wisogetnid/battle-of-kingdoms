@@ -35,7 +35,7 @@ application {
 tasks.test {
     useJUnitPlatform()
     // Approval tests compare against committed files; re-run them when those change
-    inputs.files("RULES.md", "src/test/approved").withPropertyName("approvedFiles")
+    inputs.files("docs/rules/RULES.md", "src/test/approved").withPropertyName("approvedFiles")
     testLogging {
         // Only failures, with their message; a green run prints nothing per test
         events("skipped", "failed")

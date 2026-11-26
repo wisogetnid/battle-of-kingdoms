@@ -1,6 +1,6 @@
 # Todo: Text Web UI (Stage 2 client)
 
-Plan: [plan.md](plan.md) · Spec: [SPEC-web-ui.md](../../SPEC-web-ui.md)
+Plan: [plan.md](plan.md) · Spec: [specs/web-ui.md](../../specs/web-ui.md)
 
 ## Phase 1 — Skeleton
 - [x] **W1. Share the status mapping**
@@ -37,7 +37,7 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-web-ui.md](../../SPEC-web-ui.md)
   - Verify: `mise run build`; manual full game in three browser tabs
   - Files: `web/WebGameTest.kt`, `README.md` (new section only; Iteration 4's T3 rewrites the rules text)
 
-**Checkpoint B:** all 7 success criteria in SPEC-web-ui.md met.
+**Checkpoint B:** all 7 success criteria in specs/web-ui.md met.
 
 ## Review follow-ups
 - [x] **W7. Only affordable upgrades**

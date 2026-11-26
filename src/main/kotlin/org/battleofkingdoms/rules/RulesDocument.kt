@@ -2,7 +2,7 @@ package org.battleofkingdoms.rules
 
 /**
  * A small, format-neutral document: just enough structure to write the player rules once and
- * render them to both HTML (the `/rules` page) and Markdown (`RULES.md`).
+ * render them to both HTML (the `/rules` page) and Markdown (`docs/rules/RULES.md`).
  */
 data class RulesDocument(val title: String, val sections: List<Section>)
 

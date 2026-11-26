@@ -1,8 +1,8 @@
 # Spec: Battle of Kingdoms — Artifacts (Iteration 5)
 
-Source: [docs/ideas/battle-of-kingdoms-core-loop.md](docs/ideas/battle-of-kingdoms-core-loop.md) ·
-Beyond this iteration: [docs/ideas/full-game-vision.md](docs/ideas/full-game-vision.md) ·
-Web UI: [SPEC-web-ui.md](SPEC-web-ui.md)
+Source: [docs/ideas/battle-of-kingdoms-core-loop.md](../docs/ideas/battle-of-kingdoms-core-loop.md) ·
+Beyond this iteration: [docs/ideas/full-game-vision.md](../docs/ideas/full-game-vision.md) ·
+Web UI: [specs/web-ui.md](web-ui.md)
 
 **Status:** Stage 1 (the 3–5 player core loop over HTTP), Iteration 2 (the counter triangle,
 duels and scores), Iteration 3 (trading, two tiers, tier bonuses, no renown, no starting
@@ -329,7 +329,7 @@ Domain        game/ battle/ cards/ player/  pure engine: rules, state, seeded ra
   DTO is built per player, which is how hidden information — including the drawn
   artifact — stays hidden.
 - **Presentation** holds no state; everything it shows comes from the player view. The web
-  UI is specified and built separately ([SPEC-web-ui.md](SPEC-web-ui.md)).
+  UI is specified and built separately ([specs/web-ui.md](web-ui.md)).
 
 ## Tech Stack
 - Kotlin 2.1.0 (JVM), Gradle 8.14.5 wrapper
@@ -345,16 +345,18 @@ Test:    mise run test                # ./gradlew test
 Build:   mise run build               # ./gradlew build
 Run:     mise run server              # ./gradlew run, serves on http://localhost:8080
 Gradle:  mise run gradle -- <args>    # any other Gradle invocation
-Accept:  mise run accept              # approve changed approval-test output, e.g. RULES.md
+Accept:  mise run accept              # approve changed approval-test output, e.g. docs/rules/RULES.md
 Play:    open http/playtest.http in IntelliJ and run the requests top to bottom
 ```
 
 ## Project Structure
 ```
 .mise.toml                          → Java 21 pin
-SPEC.md                             → this spec (SPEC-web-ui.md: the web UI)
-RULES.md                            → player rules, generated from rules/ by an approval test
+specs/                              → specs: core.md (this one), web-ui.md, simulator.md
+tasks/                              → plan and todo per spec
+docs/rules/RULES.md                 → player rules, generated from rules/ by an approval test
 docs/ideas/                         → one-pagers and the long-term vision
+docs/intent/                        → confirmed intents behind features
 http/playtest.http                  → scripted local game for manual play
 src/main/kotlin/org/battleofkingdoms/
   game/      → Game state, GameConfig, phases, turn, income, trading, upgrade and claim rules
@@ -362,7 +364,7 @@ src/main/kotlin/org/battleofkingdoms/
   cards/     → Card, creatures (lines, tiers, counters), resources (Wood, Iron, Essence), artifacts
   player/    → Player state (hand, units upgraded this turn, VP, artifacts, acted flag)
   server/    → Ktor module, routes, request/response DTOs, GameServer registry
-  rules/     → player rules as one document built from GameConfig, rendered to /rules and RULES.md
+  rules/     → player rules as one document built from GameConfig, rendered to /rules and docs/rules/RULES.md
   web/       → web UI (separate spec)
 src/main/resources/                 → application.conf, logback.xml
 src/test/approved/                  → approved approval-test snapshots (accept with `mise run accept`)

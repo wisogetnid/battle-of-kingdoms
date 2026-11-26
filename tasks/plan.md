@@ -1,6 +1,6 @@
 # Plan: Artifacts (Iteration 5)
 
-Spec: [SPEC.md](../SPEC.md) · Tasks: [todo.md](todo.md)
+Spec: [specs/core.md](../specs/core.md) · Tasks: [todo.md](todo.md)
 
 Iterations up to 4 are delivered and their plans retired; git history keeps them. The web UI
 has its own plan in [web-ui/](web-ui/); this plan only keeps it compiling. A playtest
@@ -77,7 +77,7 @@ recomputed for battles 2 and 3 (same winners, so casualties and hands don't chan
 duels, nobody scores against them); a lone committer wins uncontested. Only `Battle.resolve`
 changes, plus a "sat out" line in the web UI's battle log.
 
-**Checkpoint 0:** build green; SPEC.md, README and the playtest show the same table; the
+**Checkpoint 0:** build green; specs/core.md, README and the playtest show the same table; the
 playtest replays as commented.
 
 ### Phase 1 — Rules in the engine
@@ -107,7 +107,7 @@ take one artifact and decline at least one, with a tie, a trade, a tier-2 unit, 
 tier-2 unit, an artifact taken, one declined and a visible effect; README, one-pager note
 (artifact powers are no longer "Not Doing"), vision doc.
 
-**Checkpoint C:** all 10 SPEC.md success criteria met.
+**Checkpoint C:** all 10 specs/core.md success criteria met.
 
 ## Risks and mitigations
 | Risk | Impact | Mitigation |
@@ -123,4 +123,4 @@ tier-2 unit, an artifact taken, one declined and a visible effect; README, one-p
 | Gradle needs `~/.gradle`, which the sandbox can't write | Agent-run builds fail | Run Gradle outside the sandbox (prompted) |
 
 ## Open questions
-None blocking. Balance questions to watch in play are in SPEC.md's Open Questions.
+None blocking. Balance questions to watch in play are in specs/core.md's Open Questions.

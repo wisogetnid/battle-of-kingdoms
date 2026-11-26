@@ -7,7 +7,7 @@ This is a try on a deck building/strategy card game, built digitally first to al
 The current version is the core loop for 3–5 players, played in the browser or over a JSON
 HTTP API: build up your army, bid it blindly in a battle, and take a victory point or an
 artifact as the prize. The full rules and API contract for developers live in
-[SPEC.md](SPEC.md).
+[specs/core.md](specs/core.md).
 
 # How to play
 Every turn, everyone builds up an army from a small income of Horde and resources, trading
@@ -15,7 +15,7 @@ and upgrading units along three lines that counter each other. Then everyone sec
 part of their army to one battle, where every army duels every other. The winner takes a
 victory point or an artifact with a lasting power; the first to 3 VP wins.
 
-The full rules are in [RULES.md](RULES.md), and in the game itself at
+The full rules are in [docs/rules/RULES.md](docs/rules/RULES.md), and in the game itself at
 `http://localhost:8080/rules`, linked from every page. Both are generated from the game's
 settings, so the numbers you read are the ones you play with.
 
@@ -95,7 +95,7 @@ mise run build               # compile and run all tests (./gradlew build)
 mise run test                # tests only (./gradlew test)
 mise run gradle -- <args>    # any other Gradle invocation
 ```
-- [SPEC.md](SPEC.md): current rules, API, architecture and boundaries
+- [specs/core.md](specs/core.md): current rules, API, architecture and boundaries
 - [tasks/](tasks/): implementation plan and task list
 - [docs/ideas/](docs/ideas/): the core-loop one-pager and the long-term game vision
 

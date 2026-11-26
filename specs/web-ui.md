@@ -1,11 +1,11 @@
 # Spec: Battle of Kingdoms — Text Web UI (Stage 2 client)
 
 Source: the "Stage 2 client: chat bot vs. minimal web page" decision in
-[docs/ideas/battle-of-kingdoms-core-loop.md](docs/ideas/battle-of-kingdoms-core-loop.md) —
+[docs/ideas/battle-of-kingdoms-core-loop.md](../docs/ideas/battle-of-kingdoms-core-loop.md) —
 this spec picks the **minimal server-rendered page**.
 
 **Status:** Phase 1 (home page, create, join, game page) is delivered. Phase 2 (actions,
-battle, full game) runs **alongside Iteration 4** ([SPEC.md](SPEC.md)) and stays separate
+battle, full game) runs **alongside Iteration 4** ([specs/core.md](core.md)) and stays separate
 from it: this spec changes no game rule, no JSON route and no DTO, and Iteration 4 (new
 `GameConfig` defaults only) changes nothing the UI depends on. Its plan and tasks live in
 `tasks/web-ui/`, not in `tasks/plan.md` / `tasks/todo.md`.
@@ -87,7 +87,7 @@ Creature and resource names are shown in words ("High Mage", "Wood"), never as e
 constants.
 
 ## Architecture
-The UI is the **Presentation** layer from SPEC.md's architecture, rendered on the server.
+The UI is the **Presentation** layer from specs/core.md's architecture, rendered on the server.
 ```
 web/       WebRoutes (form parsing, PRG redirects, error pages), Pages (HTML rendering)
   │          calls GameServer, renders PlayerView
@@ -114,7 +114,7 @@ domain     unchanged
   so both route sets use it.
 
 ## Tech Stack
-As in SPEC.md (Kotlin 2.1.0, Java 21 via mise, Ktor 3.0.3), plus **one new dependency**:
+As in specs/core.md (Kotlin 2.1.0, Java 21 via mise, Ktor 3.0.3), plus **one new dependency**:
 `io.ktor:ktor-server-html-builder:$ktor_version` (kotlinx.html DSL; escapes all text,
 including player names). No CSS, no JavaScript, no templates, no static files.
 
@@ -127,7 +127,7 @@ Run:     mise run server              # then open http://localhost:8080/
 
 ## Project Structure
 ```
-SPEC-web-ui.md                                  → this spec
+specs/web-ui.md                                 → this spec
 tasks/web-ui/plan.md, tasks/web-ui/todo.md      → plan and tasks for this spec
 src/main/kotlin/org/battleofkingdoms/web/
   WebRoutes.kt   → Route.webRoutes(server): home, create, join, game page, action POSTs
@@ -138,7 +138,7 @@ src/test/kotlin/org/battleofkingdoms/web/
 ```
 
 ## Code Style
-Same as SPEC.md. Routes stay thin — parse the form, call one `GameServer` method,
+Same as specs/core.md. Routes stay thin — parse the form, call one `GameServer` method,
 redirect — and rendering is one small function per page section:
 ```kotlin
 post("/trades") {
@@ -173,7 +173,7 @@ with a message, never a `500`.
 - **Ask first:** changing `PlayerView`, other DTOs, JSON routes or the engine; adding any
   dependency beyond `ktor-server-html-builder`; adding CSS, JavaScript, images or
   auto-refresh.
-- **Never:** put game rules in `web/`; change anything in SPEC.md or Iteration 4's
+- **Never:** put game rules in `web/`; change anything in specs/core.md or Iteration 4's
   `tasks/plan.md` / `tasks/todo.md`; add auth, sessions, cookies, WebSockets or
   persistence; skip or weaken tests to get to green; commit unless the user asks (they
   review first); push or pull.
