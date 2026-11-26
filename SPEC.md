@@ -365,6 +365,7 @@ src/main/kotlin/org/battleofkingdoms/
   rules/     → player rules as one document built from GameConfig, rendered to /rules and RULES.md
   web/       → web UI (separate spec)
 src/main/resources/                 → application.conf, logback.xml
+src/test/approved/                  → approved approval-test snapshots (accept with `mise run accept`)
 src/test/kotlin/org/battleofkingdoms/
   battle/ cards/ game/              → unit tests per rule
   server/                           → API tests (testApplication)

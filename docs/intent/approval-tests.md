@@ -14,6 +14,8 @@ Confirmed 2026-11-26.
   fail with a hint to run `mise run accept`). No ApprovalTests library.
 - **Hygiene:** `*.received.*` is gitignored.
 - **Used for now:** `RULES.md`, the player rules; see [rules-markdown.md](rules-markdown.md).
+- **Also used for:** the JSON player views of one seeded game through every phase
+  (`src/test/approved/player-views.json`), guarding the API contract and hidden information.
 - **Later (not now):** one approval test per rules section, possibly split into one file per
   section; deciding which other outputs (e.g. simulator reports, battle logs) are worth an
   approval test.
