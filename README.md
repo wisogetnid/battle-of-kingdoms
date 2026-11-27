@@ -39,9 +39,10 @@ players, the buttons for what you can do right now, and the battle log. Click **
 see what the others have done.
 
 **Scripted playtest in IntelliJ:** open [`http/playtest.http`](http/playtest.http) and run
-the requests top to bottom. It plays a seeded 3-player game to the end in three battles: a
-trade and a tie that rolls the pot over, a double pot won by a High Mage built over two
-turns, and the same High Mage finishing the game at 3 VP.
+the requests top to bottom. It plays a seeded 3-player game to the end in five battles:
+trades and a true tie, a tie won by the bigger army, the Famous Crown taken and its extra
+Horde in the next income, a High Mage winning a three-way battle, a declined artifact, and
+ben reaching 3 VP with counters against tier-2 units.
 
 **A real game with curl:** each player sends their own requests. Replace `$GAME` with the id
 returned when creating the game.

@@ -1,10 +1,11 @@
-### Playtest: a seeded 3-player game played to the end in three battles.
+### Playtest: a seeded 3-player game played to the end in five battles.
 # Start the server with `mise run server`, then run the requests top to bottom in IntelliJ.
 # Seed 42 deals: anna 1 Horde + Wood + Essence, ben 1 Horde + 2 Essence, cleo 1 Horde + Iron + Wood.
 # Counters: Bow beats Mage, Sword beats Bow, Mage beats Sword. Bonuses: tier 1 +1 against Horde
 # and the tier-1 and tier-2 units it counters; tier 2 +4 against Horde and the tier-1 unit it counters, +2
 # against any other tier-1 unit and the tier-2 unit it counters. Only the best bonus counts.
-# First to 3 VP wins; this game ends in battle 3.
+# The highest score wins; a tie at the top goes to whoever committed more creatures.
+# A winner draws an artifact and takes it or the VP. First to 3 VP wins; ben does in battle 5.
 @host = http://localhost:8080
 
 ### Create a game for 3 players; anna hosts
@@ -27,16 +28,16 @@ Content-Type: application/json
 
 { "name": "cleo" }
 
-### anna's view: BUILD_UP, pot 1, her hand, available actions TRADE / UPGRADE / READY
+### anna's view: BUILD_UP, 4 artifacts in the stack, her hand, available actions TRADE / UPGRADE / READY
 GET {{host}}/games/{{gameId}}?player=anna
 
 ### ── Turn 1: build-up ──────────────────────────────────────────────
 
-### anna upgrades a Horde into a Bow (Horde + Wood)
-POST {{host}}/games/{{gameId}}/players/anna/upgrades
+### anna trades her Wood for a Horde
+POST {{host}}/games/{{gameId}}/players/anna/trades
 Content-Type: application/json
 
-{ "into": "BOW" }
+{ "resource": "WOOD" }
 
 ### ben upgrades a Horde into a Mage (Horde + Essence)
 POST {{host}}/games/{{gameId}}/players/ben/upgrades
@@ -65,15 +66,15 @@ POST {{host}}/games/{{gameId}}/players/ben/ready
 ### cleo is ready — the battle starts
 POST {{host}}/games/{{gameId}}/players/cleo/ready
 
-### ── Turn 1: battle (upgraded units stay home) ──────────────────────
-# Nobody commits anything, so everyone sits out: no duels, nobody wins, and the
-# victory point rolls over.
+### ── Turn 1: battle (a true tie) ───────────────────────────────────
+# Duel: anna–cleo 1:1. Same score, same number of creatures: nobody wins and nobody scores.
+# Casualties: both lose their Horde (no winner, so everyone rounds up). ben sat out and loses nothing.
 
-### anna keeps her Bow back and commits nothing
+### anna commits 1 Horde
 POST {{host}}/games/{{gameId}}/players/anna/army
 Content-Type: application/json
 
-{}
+{ "HORDE": 1 }
 
 ### ben keeps his Mage back and commits nothing
 POST {{host}}/games/{{gameId}}/players/ben/army
@@ -81,16 +82,24 @@ Content-Type: application/json
 
 {}
 
-### cleo keeps her 2 Horde back too — the battle resolves
+### cleo commits 1 Horde — the battle resolves
 POST {{host}}/games/{{gameId}}/players/cleo/army
 Content-Type: application/json
 
-{}
+{ "HORDE": 1 }
 
-### ben's view: battle 1 in the log with no winner; turn 2 with a pot of 2
+### ben's view: battle 1 in the log with no winner; turn 2
 GET {{host}}/games/{{gameId}}?player=ben
 
 ### ── Turn 2: build-up ──────────────────────────────────────────────
+# Hands: anna 2 Horde + 2 Essence + Iron, ben Mage + Horde + Essence + Iron + Wood,
+# cleo 2 Horde + 2 Iron + Wood.
+
+### anna upgrades a Horde into a Mage
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
+Content-Type: application/json
+
+{ "into": "MAGE" }
 
 ### ben upgrades his Mage, held since last turn, into a High Mage (Mage + Essence)
 POST {{host}}/games/{{gameId}}/players/ben/upgrades
@@ -107,57 +116,60 @@ POST {{host}}/games/{{gameId}}/players/ben/ready
 ### cleo is ready — the battle starts
 POST {{host}}/games/{{gameId}}/players/cleo/ready
 
-### ── Turn 2: battle (the High Mage decides it) ─────────────────────
-# Duels: anna–ben 3:6 (anna's Bow +1 vs Horde or vs the High Mage it counters;
-#        ben's High Mage +4 vs Horde beats +2 vs the Bow), anna–cleo 3:3, ben–cleo 6:3
-# → scores anna −3, ben +6, cleo −3. ben wins the double pot (2 VP).
-# Casualties: anna loses her Bow, ben his Horde, cleo 2 of her 3 Horde.
+### ── Turn 2: battle (the bigger army takes the tie) ────────────────
+# Duel: anna–cleo 2:2 (anna's Mage +1 vs Horde). Both score 0, but cleo committed 2 creatures
+# to anna's 1, so cleo wins. Casualties: anna loses her Mage, cleo 1 of her 2 Horde.
 
-### anna commits her Bow and 1 Horde
+### anna commits her Mage
 POST {{host}}/games/{{gameId}}/players/anna/army
 Content-Type: application/json
 
-{ "BOW": 1, "HORDE": 1 }
+{ "MAGE": 1 }
 
-### ben commits his High Mage and 1 Horde
+### ben keeps his new High Mage back
 POST {{host}}/games/{{gameId}}/players/ben/army
 Content-Type: application/json
 
-{ "HIGH_MAGE": 1, "HORDE": 1 }
+{}
 
-### cleo commits 3 Horde — the battle resolves
+### cleo commits 2 Horde — the battle resolves and cleo draws an artifact
 POST {{host}}/games/{{gameId}}/players/cleo/army
 Content-Type: application/json
 
-{ "HORDE": 3 }
+{ "HORDE": 2 }
 
-### ben's view: battle 2 won by ben with the double pot (2 VP); turn 3 with a pot of 1
-GET {{host}}/games/{{gameId}}?player=ben
+### cleo's view: CLAIM, drawnArtifact FAMOUS_CROWN, available action CLAIM
+GET {{host}}/games/{{gameId}}?player=cleo
+
+### anna's view: CLAIM too, but no drawnArtifact and no actions: only the winner sees the card
+GET {{host}}/games/{{gameId}}?player=anna
+
+### cleo takes the Famous Crown instead of the VP
+POST {{host}}/games/{{gameId}}/players/cleo/claim
+Content-Type: application/json
+
+{ "take": "ARTIFACT" }
 
 ### ── Turn 3: build-up ──────────────────────────────────────────────
-# Hands: anna 2 Horde + 2 Essence + 2 Iron + Wood, ben High Mage + Horde + 3 Iron + Wood,
-# cleo 2 Horde + 2 Iron + 3 Wood. ben needs 1 more VP. Without a Bow, nobody can build the
-# Warbow that counters his High Mage this turn.
+# Hands: anna 2 Horde + 2 Essence + 2 Iron, ben High Mage + 2 Horde + 2 Iron + 2 Wood,
+# cleo 3 Horde + 4 Iron + Wood: the Famous Crown added a second Horde to her income.
 
-### anna goes wide: trades an Iron for a Horde
-POST {{host}}/games/{{gameId}}/players/anna/trades
+### cleo's view: FAMOUS_CROWN under her artifacts, 3 artifacts left in the stack
+GET {{host}}/games/{{gameId}}?player=cleo
+
+### anna upgrades a Horde into a Mage
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
 Content-Type: application/json
 
-{ "resource": "IRON" }
+{ "into": "MAGE" }
 
-### anna trades her second Iron
-POST {{host}}/games/{{gameId}}/players/anna/trades
+### anna upgrades her other Horde into a Mage
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
 Content-Type: application/json
 
-{ "resource": "IRON" }
+{ "into": "MAGE" }
 
-### anna trades her Wood — 5 Horde, and she keeps her 2 Essence
-POST {{host}}/games/{{gameId}}/players/anna/trades
-Content-Type: application/json
-
-{ "resource": "WOOD" }
-
-### ben upgrades his Horde into a Sword (Horde + Iron)
+### ben upgrades a Horde into a Sword (Horde + Iron)
 POST {{host}}/games/{{gameId}}/players/ben/upgrades
 Content-Type: application/json
 
@@ -169,7 +181,13 @@ Content-Type: application/json
 
 { "into": "SWORD" }
 
-### cleo upgrades her other Horde into a Sword
+### cleo upgrades her second Horde into a Sword
+POST {{host}}/games/{{gameId}}/players/cleo/upgrades
+Content-Type: application/json
+
+{ "into": "SWORD" }
+
+### cleo upgrades her third Horde into a Sword
 POST {{host}}/games/{{gameId}}/players/cleo/upgrades
 Content-Type: application/json
 
@@ -184,18 +202,18 @@ POST {{host}}/games/{{gameId}}/players/ben/ready
 ### cleo is ready — the battle starts
 POST {{host}}/games/{{gameId}}/players/cleo/ready
 
-### ── Turn 3: battle (the High Mage again) ──────────────────────────
-# Duels: anna–ben 5:7 (ben's High Mage +4 and Sword +1 vs anna's Horde),
-#        anna–cleo 5:4 (cleo's Swords only +1 each vs Horde, so going wide wins this duel),
-#        ben–cleo 6:2 (the High Mage gets +4 vs the Swords it counters; the Swords get
-#        nothing vs the High Mage or a Sword)
-# → scores anna −1, ben +6, cleo −5. ben wins with 3 VP and the game is over.
+### ── Turn 3: battle (the High Mage) ────────────────────────────────
+# Duels: anna–ben 4:4 (anna's Mages +1 vs the Sword they counter; ben's High Mage +2 vs Mage,
+#         his Sword nothing vs Mage), anna–cleo 4:3 (the Mages +1 vs the Swords),
+#         ben–cleo 6:3 (the High Mage +4 vs the Swords it counters; Swords get nothing vs either)
+# → scores anna +1, ben +3, cleo −4. ben wins.
+# Casualties: anna 1 Mage, ben his High Mage (picked at random), cleo 2 Swords.
 
-### anna commits her 5 Horde
+### anna commits her 2 Mages
 POST {{host}}/games/{{gameId}}/players/anna/army
 Content-Type: application/json
 
-{ "HORDE": 5 }
+{ "MAGE": 2 }
 
 ### ben commits his High Mage and his new Sword
 POST {{host}}/games/{{gameId}}/players/ben/army
@@ -203,11 +221,157 @@ Content-Type: application/json
 
 { "HIGH_MAGE": 1, "SWORD": 1 }
 
-### cleo commits her 2 Swords and no Horde — the battle resolves
+### cleo commits her 3 Swords — the battle resolves
 POST {{host}}/games/{{gameId}}/players/cleo/army
 Content-Type: application/json
 
-{ "SWORD": 2 }
+{ "SWORD": 3 }
+
+### ben's view: CLAIM, drawnArtifact TRANSMUTER_STONE
+GET {{host}}/games/{{gameId}}?player=ben
+
+### ben declines the Transmuter Stone and takes the VP; it goes back into the stack unnamed
+POST {{host}}/games/{{gameId}}/players/ben/claim
+Content-Type: application/json
+
+{ "take": "VICTORY_POINT" }
+
+### anna's view: battle 3's prize is VICTORY_POINT, ben has 1 VP, still 3 artifacts in the stack
+GET {{host}}/games/{{gameId}}?player=anna
+
+### ── Turn 4: build-up ──────────────────────────────────────────────
+# Hands: anna Mage + Horde + Essence + 3 Iron, ben Sword + 2 Horde + 3 Iron + 2 Wood,
+# cleo Sword + 2 Horde + 2 Iron + 2 Wood.
+
+### anna upgrades her Mage into a High Mage
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
+Content-Type: application/json
+
+{ "into": "HIGH_MAGE" }
+
+### anna upgrades her Horde into a Sword
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
+Content-Type: application/json
+
+{ "into": "SWORD" }
+
+### ben upgrades his Sword into a Knight (Sword + Iron)
+POST {{host}}/games/{{gameId}}/players/ben/upgrades
+Content-Type: application/json
+
+{ "into": "KNIGHT" }
+
+### ben upgrades a Horde into a Bow (Horde + Wood)
+POST {{host}}/games/{{gameId}}/players/ben/upgrades
+Content-Type: application/json
+
+{ "into": "BOW" }
+
+### ben upgrades his other Horde into a Bow
+POST {{host}}/games/{{gameId}}/players/ben/upgrades
+Content-Type: application/json
+
+{ "into": "BOW" }
+
+### anna is ready
+POST {{host}}/games/{{gameId}}/players/anna/ready
+
+### ben is ready
+POST {{host}}/games/{{gameId}}/players/ben/ready
+
+### cleo is ready — the battle starts
+POST {{host}}/games/{{gameId}}/players/cleo/ready
+
+### ── Turn 4: battle (Bows against a High Mage) ─────────────────────
+# Duel: anna–ben 5:7. anna's High Mage +2 (vs the Knight it counters or vs a Bow), her Sword +1
+# vs the Bows; ben's Knight +2 vs the Sword and nothing vs the High Mage, each Bow +1 vs the
+# High Mage it counters. ben wins. Casualties: anna her High Mage, ben 1 Bow.
+
+### anna commits her High Mage and her Sword
+POST {{host}}/games/{{gameId}}/players/anna/army
+Content-Type: application/json
+
+{ "HIGH_MAGE": 1, "SWORD": 1 }
+
+### ben commits his Knight and both Bows
+POST {{host}}/games/{{gameId}}/players/ben/army
+Content-Type: application/json
+
+{ "KNIGHT": 1, "BOW": 2 }
+
+### cleo sits out and keeps building — the battle resolves
+POST {{host}}/games/{{gameId}}/players/cleo/army
+Content-Type: application/json
+
+{}
+
+### ben's view: CLAIM, the Transmuter Stone again. Only ben knows it's the same card
+GET {{host}}/games/{{gameId}}?player=ben
+
+### ben takes the VP again
+POST {{host}}/games/{{gameId}}/players/ben/claim
+Content-Type: application/json
+
+{ "take": "VICTORY_POINT" }
+
+### ── Turn 5: build-up ──────────────────────────────────────────────
+# Hands: anna Sword + Horde + 2 Iron + 2 Wood, ben Knight + Bow + Horde + Essence + 3 Iron,
+# cleo Sword + 4 Horde + 3 Iron + 3 Wood. ben needs 1 more VP.
+
+### anna upgrades her Sword into a Knight
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
+Content-Type: application/json
+
+{ "into": "KNIGHT" }
+
+### anna upgrades her Horde into a Bow
+POST {{host}}/games/{{gameId}}/players/anna/upgrades
+Content-Type: application/json
+
+{ "into": "BOW" }
+
+### ben upgrades his Horde into a Mage
+POST {{host}}/games/{{gameId}}/players/ben/upgrades
+Content-Type: application/json
+
+{ "into": "MAGE" }
+
+### anna is ready
+POST {{host}}/games/{{gameId}}/players/anna/ready
+
+### ben is ready
+POST {{host}}/games/{{gameId}}/players/ben/ready
+
+### cleo is ready — the battle starts
+POST {{host}}/games/{{gameId}}/players/cleo/ready
+
+### ── Turn 5: battle (a Mage against a Knight) ──────────────────────
+# Duel: anna–ben 7:8. Both Knights +4 vs the other's Bow; anna's Bow +1 vs the Mage, ben's Bow
+# gets nothing; ben's Mage +1 vs the Knight it counters decides it. ben wins.
+
+### anna commits her Knight and her Bow
+POST {{host}}/games/{{gameId}}/players/anna/army
+Content-Type: application/json
+
+{ "KNIGHT": 1, "BOW": 1 }
+
+### ben commits his Knight, his Bow and his new Mage
+POST {{host}}/games/{{gameId}}/players/ben/army
+Content-Type: application/json
+
+{ "KNIGHT": 1, "BOW": 1, "MAGE": 1 }
+
+### cleo sits out again — the battle resolves
+POST {{host}}/games/{{gameId}}/players/cleo/army
+Content-Type: application/json
+
+{}
+
+### ben takes the VP: 3 VP, the game is over
+POST {{host}}/games/{{gameId}}/players/ben/claim
+Content-Type: application/json
+
+{ "take": "VICTORY_POINT" }
 
 ### ben's view: GAME_OVER, ben wins with 3 VP; no actions left
 GET {{host}}/games/{{gameId}}?player=ben
