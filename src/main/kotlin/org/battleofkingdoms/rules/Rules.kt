@@ -51,8 +51,9 @@ private fun battle() = section("battle") {
         "Duel strength: every creature attacks for 1, plus its single best bonus against that opponent's " +
             "army (table below). Bonuses never add up.",
         "Score: add up your margins over all your duels. Winning one duel 5:2 and losing another 3:4 scores +3 − 1 = +2.",
-        "Winner: the single highest score. A tie at the top, or nobody committing, means nobody wins and " +
-            "nobody scores. A player who commits alone wins without a fight.",
+        "Winner: the single highest score. If several players share it, the one who committed the most " +
+            "creatures wins. If that's shared too, or nobody committed anything, nobody wins and nobody " +
+            "scores. A player who commits alone wins without a fight.",
         "Sitting out: if you commit nothing, you fight no duels, score 0 and lose nothing.",
         "Casualties: everyone who fought loses half of what they committed, picked at random. The winner " +
             "rounds down, everyone else rounds up (3 creatures: the winner loses 1, the others lose 2). " +
@@ -69,7 +70,9 @@ private fun bonuses(config: GameConfig) = section("bonuses") {
         ),
         rows = listOf(
             bonusRow("Horde", null, null, null, null),
-            bonusRow("Tier 1 (Bow, Sword, Mage)", config.tier1VsHorde, config.tier1VsCountered, null, null),
+            bonusRow(
+                "Tier 1 (Bow, Sword, Mage)", config.tier1VsHorde, config.tier1VsCountered, null, config.tier1VsCounteredTier2,
+            ),
             bonusRow(
                 "Tier 2 (Warbow, Knight, High Mage)",
                 config.tier2VsHorde, config.tier2VsCounteredTier1, config.tier2VsOtherTier1, config.tier2VsCounteredTier2,

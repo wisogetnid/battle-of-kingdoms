@@ -24,7 +24,7 @@ Everyone secretly commits any part of their creatures, or nothing. Then all armi
 
 - Duel strength: every creature attacks for 1, plus its single best bonus against that opponent's army (table below). Bonuses never add up.
 - Score: add up your margins over all your duels. Winning one duel 5:2 and losing another 3:4 scores +3 − 1 = +2.
-- Winner: the single highest score. A tie at the top, or nobody committing, means nobody wins and nobody scores. A player who commits alone wins without a fight.
+- Winner: the single highest score. If several players share it, the one who committed the most creatures wins. If that's shared too, or nobody committed anything, nobody wins and nobody scores. A player who commits alone wins without a fight.
 - Sitting out: if you commit nothing, you fight no duels, score 0 and lose nothing.
 - Casualties: everyone who fought loses half of what they committed, picked at random. The winner rounds down, everyone else rounds up (3 creatures: the winner loses 1, the others lose 2). Survivors go back to your hand.
 
@@ -35,7 +35,7 @@ The lines counter each other in a triangle: Bow beats Mage, Sword beats Bow, Mag
 | Attacker | vs Horde | vs the tier-1 unit it counters | vs any other tier-1 unit | vs the tier-2 unit it counters |
 | --- | --- | --- | --- | --- |
 | Horde | — | — | — | — |
-| Tier 1 (Bow, Sword, Mage) | +1 | +1 | — | — |
+| Tier 1 (Bow, Sword, Mage) | +1 | +1 | — | +1 |
 | Tier 2 (Warbow, Knight, High Mage) | +4 | +4 | +2 | +2 |
 
 Example: a Warbow facing an army with a Bow and a Horde takes its best bonus, +4, so it attacks for 5. Against an army of only Swords it gets +2 and attacks for 3. Any matchup not in the table gives nothing.

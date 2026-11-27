@@ -27,7 +27,7 @@ object Battle {
         val hordeBonus = fighting.keys.associateWith { if (HORN_OF_FRENZY in artifacts[it].orEmpty()) frenzyBonus else 0 }
         val duels = roundRobin(fighting, bonuses, hordeBonus)
         val scores = commits.keys.associateWith { name -> duels.sumOf { it.margin(name) } }
-        val winner = fighting.keys.singleOrNull() ?: singleHighest(scores.filterKeys { it in fighting })
+        val winner = fighting.keys.singleOrNull() ?: winner(scores.filterKeys { it in fighting }, fighting)
         val armies = commits.mapValues { (name, army) ->
             val won = name == winner
             val casualties = pickCasualties(army, losses(army.size, won, artifacts[name].orEmpty()), random)
@@ -57,14 +57,15 @@ object Battle {
         }
     }
 
-    /** Among two or more armies scores add up to 0, so a single highest score is positive; ties at the top mean nobody wins. */
-    private fun singleHighest(scores: Map<String, Int>): String? {
+    /**
+     * The single highest score wins. A tie at the top goes to the tied player who committed the
+     * most creatures; if that's tied too, nobody wins.
+     */
+    private fun winner(scores: Map<String, Int>, armies: Map<String, Army>): String? {
         val top = scores.values.maxOrNull() ?: return null
         val leaders = scores.filterValues { it == top }.keys
-        return when {
-            top <= 0 || leaders.size > 1 -> null
-            else -> leaders.single()
-        }
+        val most = leaders.maxOf { armies.getValue(it).size }
+        return leaders.filter { armies.getValue(it).size == most }.singleOrNull()
     }
 
     /** The winner loses `floor(n / 2)`, everyone else `ceil(n / 2)`; the Resilient Banner always rounds down. */

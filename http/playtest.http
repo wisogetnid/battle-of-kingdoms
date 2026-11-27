@@ -2,7 +2,7 @@
 # Start the server with `mise run server`, then run the requests top to bottom in IntelliJ.
 # Seed 42 deals: anna 1 Horde + Wood + Essence, ben 1 Horde + 2 Essence, cleo 1 Horde + Iron + Wood.
 # Counters: Bow beats Mage, Sword beats Bow, Mage beats Sword. Bonuses: tier 1 +1 against Horde
-# and the tier-1 unit it counters; tier 2 +4 against Horde and the tier-1 unit it counters, +2
+# and the tier-1 and tier-2 units it counters; tier 2 +4 against Horde and the tier-1 unit it counters, +2
 # against any other tier-1 unit and the tier-2 unit it counters. Only the best bonus counts.
 # First to 3 VP wins; this game ends in battle 3.
 @host = http://localhost:8080
@@ -108,7 +108,7 @@ POST {{host}}/games/{{gameId}}/players/ben/ready
 POST {{host}}/games/{{gameId}}/players/cleo/ready
 
 ### ── Turn 2: battle (the High Mage decides it) ─────────────────────
-# Duels: anna–ben 3:6 (anna's Bow +1 vs Horde, nothing vs the higher-tier High Mage;
+# Duels: anna–ben 3:6 (anna's Bow +1 vs Horde or vs the High Mage it counters;
 #        ben's High Mage +4 vs Horde beats +2 vs the Bow), anna–cleo 3:3, ben–cleo 6:3
 # → scores anna −3, ben +6, cleo −3. ben wins the double pot (2 VP).
 # Casualties: anna loses her Bow, ben his Horde, cleo 2 of her 3 Horde.

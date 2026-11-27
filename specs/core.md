@@ -10,8 +10,10 @@ Horde) and Iteration 4 (tier 2 +5 / +3, 3 VP) are delivered. Iteration 5 replace
 rollover pot with **artifacts**: every battle is worth 1 VP, a tie gives nothing, and the
 winner chooses between that VP and an artifact only they have seen. A playtest also
 rebalanced the bonus table: tier 1 gets +1, tier 2 +4 against Horde and the tier-1 unit it
-counters and +2 against other tier-1 units and the tier-2 unit it counters. Everything not
-mentioned under [Changes from Iteration 4](#changes-from-iteration-4) stays as it is.
+counters and +2 against other tier-1 units and the tier-2 unit it counters. A second playtest
+gave tier 1 +1 against the tier-2 unit it counters and broke ties at the top by committed
+creatures (see [Changes from the second playtest](#changes-from-the-second-playtest)).
+Everything not mentioned under [Changes from Iteration 4](#changes-from-iteration-4) stays as it is.
 
 ## Objective
 Turn a battle win into a decision: **a point now, or a lasting advantage.** The winner looks
@@ -111,14 +113,15 @@ against any creature in that opponent's army. Bonuses never add up.
 | Attacker | vs Horde | vs the tier-1 unit it counters | vs any other tier-1 unit | vs the tier-2 unit it counters |
 |---|---|---|---|---|
 | Horde | — | — | — | — |
-| Tier 1 (Bow, Sword, Mage) | **+`tier1VsHorde`** (1) | **+`tier1VsCountered`** (1) | — | — (lower tier gets nothing against higher) |
+| Tier 1 (Bow, Sword, Mage) | **+`tier1VsHorde`** (1) | **+`tier1VsCountered`** (1) | — | **+`tier1VsCounteredTier2`** (1) |
 | Tier 2 (Warbow, Knight, High Mage) | **+`tier2VsHorde`** (4) | **+`tier2VsCounteredTier1`** (4) | **+`tier2VsOtherTier1`** (2) | **+`tier2VsCounteredTier2`** (2) |
 
 "Any other tier-1 unit" includes the tier-1 unit of the attacker's own line (a Warbow gets
 +2 against a Bow). Any matchup not in the table (e.g. a Bow against a Sword, or a Warbow
 against a Knight) gives no bonus. For example, a Warbow in a duel against an army with a
 Bow and a Horde gets max(+2, +4) = +4, so its strength is 5; against an army with only
-Swords it gets +2, so its strength is 3. The only artifact that changes duel strength is
+Swords it gets +2, so its strength is 3. A tier-1 unit gets nothing against the other two
+tier-2 units (a Mage against a Warbow or a High Mage). The only artifact that changes duel strength is
 the Horn of Frenzy: each of its owner's Horde gets +`frenzyBonus` (1) in every duel.
 
 ### Battle resolution
@@ -133,9 +136,9 @@ the Horn of Frenzy: each of its owner's Horde gets +`frenzyBonus` (1) in every d
    up to 0.
 4. **Winner:** if nobody commits anything, there is **no winner**. If exactly one player
    commits anything, they **win uncontested** (no duels, score 0). Otherwise the winner is
-   the single committed player with the highest score; if two or more share it, there is no
-   winner. Because the scores of the committed players add up to 0, a single highest score
-   among two or more of them is always positive.
+   the single committed player with the highest score. If two or more share it, the one
+   among them who committed the **most creatures** wins; if that's shared too, there is no
+   winner. A highest score of 0 (everyone tied at 0) is a tie at the top like any other.
 5. **No winner:** nobody gains anything, no artifact is drawn, and the next battle is again
    worth `victoryPointsPerBattle` (1). Nothing rolls over.
 6. **Casualties** are worked out once, after all duels: each player loses half of their
@@ -153,11 +156,11 @@ the Horn of Frenzy: each of its owner's Horde gets +`frenzyBonus` (1) in every d
 |---|---|---|---|
 | anna vs ben | **7** = Warbow 5 (+4 vs Horde or vs Mage) + 2 Horde | 5 = 2 Mage × 2 (+1 vs Horde) + 1 Horde | |
 | anna vs cleo | 5 = Warbow 3 (+2 vs the Bow, nothing vs the Knight) + 2 Horde | | **7** = Knight 5 (+4 vs Horde beats +2 vs Warbow) + Bow 2 (+1 vs Horde) |
-| ben vs cleo | | 3 = 2 Mage × 1 (nothing vs a Bow or a higher-tier Knight) + 1 Horde | **7** = Knight 5 (+2 vs Mage, +4 vs Horde) + Bow 2 (+1 vs Mage or Horde) |
-| **Score** | +2 − 2 = **0** | −2 − 4 = **−6** | +2 + 4 = **+6** |
+| ben vs cleo | | 5 = 2 Mage × 2 (+1 vs the Knight they counter) + 1 Horde | **7** = Knight 5 (+2 vs Mage, +4 vs Horde) + Bow 2 (+1 vs Mage or Horde) |
+| **Score** | +2 − 2 = **0** | −2 − 2 = **−4** | +2 + 2 = **+4** |
 
 cleo wins: her Knight gets its big Horde bonus against both opponents, while ben's Mages
-can't touch a Bow or a Knight. anna's Warbow beats ben's two Mages and his Horde on its own,
+only get +1 against her Knight. anna's Warbow beats ben's two Mages and his Horde on its own,
 but loses to cleo.
 
 ### Prize and artifacts
@@ -205,6 +208,7 @@ data class GameConfig(
     val resourcesPerTurn: Int = 2,
     val tier1VsHorde: Int = 1,
     val tier1VsCountered: Int = 1,
+    val tier1VsCounteredTier2: Int = 1,
     val tier2VsHorde: Int = 4,
     val tier2VsCounteredTier1: Int = 4,
     val tier2VsOtherTier1: Int = 2,
@@ -311,6 +315,19 @@ Seeded expectations change: rollover tests are rewritten for "a tie gives nothin
 artifact draw consumes the seeded `Random` after every won battle, so the end-to-end games
 and `http/playtest.http` are re-derived, not patched.
 
+## Changes from the second playtest
+A real 4-player game showed two battles that felt wrong: a Horde and a Sword only drew
+against a lone Sword (the Horde gave the Sword its +1), and a player who won both their
+duels only tied a player who won one duel big and lost the other.
+
+| Area | Before | Now |
+|---|---|---|
+| Bonuses | tier 1 gets nothing against any tier-2 unit | tier 1 gets **+`tier1VsCounteredTier2`** (1) against the tier-2 unit it counters (a Sword against a Warbow) |
+| Winner | a tie at the top means no winner | a tie at the top goes to the tied player who committed the most creatures; no winner only if that's tied too |
+
+Both also push back against an army made only of a few elite units. Config gains
+`tier1VsCounteredTier2`; nothing else in the API changes.
+
 ## Architecture
 Three layers; dependencies point downwards only.
 ```
@@ -402,7 +419,7 @@ The routing layer maps `RuleViolation` → 400, `WrongPhase` / `AlreadyActed` /
   every cell of the bonus table for every line, no bonus for lower against higher tier or
   outside the table, only the best bonus counting, bonuses applying only in the duel against
   that opponent, duel margins summed into scores that add up to 0, winner / tie / all-zero /
-  single committer, a tie giving nothing and the next battle still worth 1, floor/ceil
+  single committer, a tie at the top broken by more committed creatures and a full tie, a tie giving nothing and the next battle still worth 1, floor/ceil
   losses, every row of the artifact casualty table, random casualties with a fixed seed,
   equal income for everyone, the Famous Crown's extra Horde from the turn after it's taken,
   the Horn of Frenzy's bonus for its owner's Horde only, the

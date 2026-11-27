@@ -21,7 +21,7 @@ import kotlin.random.Random
 class BattleTests {
     @ParameterizedTest(name = "{2}")
     @MethodSource("winners")
-    fun `the single strongest army wins, ties at the top mean no winner`(
+    fun `the single strongest army wins, a tie at the top goes to the bigger army`(
         commits: Map<String, Army>,
         expectedWinner: String?,
         case: String,
@@ -50,13 +50,13 @@ class BattleTests {
     }
 
     @Test
-    fun `beating an empty army no longer decides a battle`() {
-        // anna and bob tie their duel 3:3; before, anna won by scoring 3 against cleo's empty army vs bob's 2
+    fun `nobody scores against an empty army`() {
+        // anna and bob tie their duel 3:3, and neither scores anything against cleo's empty army
         val result = resolve(mapOf("anna" to Army.of(HORDE to 3), "bob" to Army.of(HORDE to 1, MAGE to 1), "cleo" to Army()))
 
         Assertions.assertEquals(listOf(Duel("anna", "bob", 3, 3)), result.duels)
         Assertions.assertEquals(mapOf("anna" to 0, "bob" to 0, "cleo" to 0), result.armies.mapValues { it.value.score })
-        Assertions.assertNull(result.winner)
+        Assertions.assertEquals("anna", result.winner) // the tie goes to anna's 3 creatures against bob's 2
     }
 
     @Test
@@ -108,10 +108,10 @@ class BattleTests {
         )
 
         Assertions.assertEquals(
-            listOf(Duel("anna", "ben", 7, 5), Duel("anna", "cleo", 5, 7), Duel("ben", "cleo", 3, 7)),
+            listOf(Duel("anna", "ben", 7, 5), Duel("anna", "cleo", 5, 7), Duel("ben", "cleo", 5, 7)),
             result.duels,
         )
-        Assertions.assertEquals(mapOf("anna" to 0, "ben" to -6, "cleo" to 6), result.armies.mapValues { it.value.score })
+        Assertions.assertEquals(mapOf("anna" to 0, "ben" to -4, "cleo" to 4), result.armies.mapValues { it.value.score })
         Assertions.assertEquals("cleo", result.winner)
     }
 
@@ -126,7 +126,7 @@ class BattleTests {
     @Test
     fun `the bonus table is passed in`() {
         val commits = mapOf("anna" to Army.of(SWORD to 2), "ben" to Army.of(BOW to 1, HORDE to 1))
-        val none = Bonuses(0, 0, 0, 0, 0, 0)
+        val none = Bonuses(0, 0, 0, 0, 0, 0, 0)
 
         Assertions.assertNull(Battle.resolve(commits, none, Random(SEED)).winner)
         Assertions.assertEquals("anna", Battle.resolve(commits, BONUSES, Random(SEED)).winner)
@@ -314,14 +314,18 @@ class BattleTests {
     companion object {
         private const val SEED = 7L
         private val BONUSES = Bonuses(
-            tier1VsHorde = 1, tier1VsCountered = 1,
+            tier1VsHorde = 1, tier1VsCountered = 1, tier1VsCounteredTier2 = 1,
             tier2VsHorde = 4, tier2VsCounteredTier1 = 4, tier2VsOtherTier1 = 2, tier2VsCounteredTier2 = 2,
         )
 
         @JvmStatic
         fun winners() = listOf(
             Arguments.of(mapOf("anna" to Army.of(HORDE to 3), "ben" to Army.of(HORDE to 2), "cleo" to Army.of(HORDE to 1)), "anna", "highest strength wins"),
-            Arguments.of(mapOf("anna" to Army.of(HORDE to 2), "ben" to Army.of(HORDE to 2), "cleo" to Army.of(HORDE to 1)), null, "tie at the top"),
+            Arguments.of(mapOf("anna" to Army.of(HORDE to 2), "ben" to Army.of(HORDE to 2), "cleo" to Army.of(HORDE to 1)), null, "tie at the top with equal armies"),
+            Arguments.of(mapOf("anna" to Army.of(SWORD to 1), "ben" to Army.of(HORDE to 1, SWORD to 1)), "ben", "a draw at 0 goes to the bigger army"),
+            Arguments.of(mapOf("anna" to Army.of(SWORD to 1, MAGE to 2), "ben" to Army.of(MAGE to 1, WARBOW to 1), "cleo" to Army.of(HORDE to 3, BOW to 1, KNIGHT to 1)), "cleo", "winning both duels narrowly beats winning one big and losing one (a real playtest battle)"),
+            Arguments.of(mapOf("anna" to Army.of(HORDE to 3), "ben" to Army.of(HORDE to 1, BOW to 1), "cleo" to Army.of(HORDE to 1)), "anna", "a tie at the top goes to the bigger army"),
+            Arguments.of(mapOf("anna" to Army.of(HORDE to 1, BOW to 1), "ben" to Army.of(HORDE to 2), "cleo" to Army.of(HORDE to 1, BOW to 1)), null, "tied scores and equal sizes at the top: no winner"),
             Arguments.of(mapOf("anna" to Army.of(BOW to 1), "ben" to Army.of(SWORD to 1), "cleo" to Army.of(MAGE to 1)), null, "a perfect triangle is a tie"),
             Arguments.of(mapOf("anna" to Army.of(HORDE to 1), "ben" to Army.of(HORDE to 3), "cleo" to Army.of(HORDE to 1)), "ben", "tie below the top doesn't matter"),
             Arguments.of(mapOf("anna" to Army(), "ben" to Army(), "cleo" to Army()), null, "nobody commits"),
