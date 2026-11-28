@@ -269,10 +269,15 @@ data class Game(
         else -> 0
     }
 
-    private fun crownHorde(player: Player): Int = when (FAMOUS_CROWN) {
-        in player.artifacts -> config.crownHorde
+    /** The Famous Crown pays only after a battle its owner committed creatures to. */
+    private fun crownHorde(player: Player): Int = when {
+        FAMOUS_CROWN !in player.artifacts -> 0
+        committedToLastBattle(player) -> config.crownHorde
         else -> 0
     }
+
+    private fun committedToLastBattle(player: Player): Boolean =
+        (battleLog.lastOrNull()?.armies?.get(player.name)?.army?.size ?: 0) > 0
 
     /** Each resource is equally likely. */
     private fun drawResource(): ResourceType = ResourceType.entries[random.nextInt(ResourceType.entries.size)]

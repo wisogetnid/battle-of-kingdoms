@@ -53,7 +53,7 @@ Once the stack is empty, a winner simply takes the VP. A game can also be played
 | --- | --- |
 | Resilient Banner | Your casualties always round down, win or lose. |
 | Horn of Frenzy | Every Horde in your army gets +1 in every duel. |
-| Famous Crown | 1 extra Horde in every turn's income. |
+| Famous Crown | 1 extra Horde in your income after every battle you committed creatures to. |
 | Transmuter Stone | Once per turn during build-up, swap one resource for a random one of the other two kinds. |
 
 Artifacts start working from the turn after you take them.

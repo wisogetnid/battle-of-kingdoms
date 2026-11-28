@@ -195,7 +195,7 @@ private fun FlowContent.claimForm(view: PlayerView, action: String) {
 private fun effect(artifact: Artifact): String = when (artifact) {
     RESILIENT_BANNER -> "your casualties always round down"
     HORN_OF_FRENZY -> "every Horde in your army is stronger in every duel"
-    FAMOUS_CROWN -> "extra Horde every turn"
+    FAMOUS_CROWN -> "an extra Horde after every battle you fight"
     TRANSMUTER_STONE -> "once per turn, swap one of your resources for a random other one"
 }
 

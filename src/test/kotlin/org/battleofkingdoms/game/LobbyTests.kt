@@ -16,6 +16,8 @@ import kotlin.test.assertTrue
 
 private const val SEED = 42L
 
+private val NO_ARTIFACTS = GameConfig(artifacts = emptyList())
+
 class LobbyTests {
     private val config = GameConfig()
 
@@ -118,32 +120,52 @@ class IncomeTests {
     }
 
     @Test
-    fun `the Famous Crown's owner gets extra Horde every turn, nobody else does`() {
-        val crowned = withCrown(startedGame(GameConfig()), "anna")
+    fun `the Famous Crown pays its owner an extra Horde after a battle they committed to, nobody else`() {
+        val crowned = withCrown(startedGame(NO_ARTIFACTS), "anna")
 
-        val turn2 = nextTurn(crowned)
-        val turn3 = nextTurn(turn2)
+        val turn2 = nextTurn(crowned, committing = setOf("anna"))
 
         assertEquals(1 + 1 + 1, turn2.player("anna").hand.count(HORDE)) // turn 1 + income + Crown
         assertEquals(1 + 1, turn2.player("ben").hand.count(HORDE))
-        assertEquals(1 + 2 * (1 + 1), turn3.player("anna").hand.count(HORDE))
         assertEquals(2, resources(turn2.player("anna").hand) - resources(crowned.player("anna").hand))
     }
 
     @Test
-    fun `the Famous Crown's extra Horde come from the config`() {
-        val crowned = withCrown(startedGame(GameConfig(crownHorde = 3)), "anna")
+    fun `the Famous Crown pays nothing after a battle its owner sat out`() {
+        val crowned = withCrown(startedGame(NO_ARTIFACTS), "anna")
 
-        assertEquals(1 + 1 + 3, nextTurn(crowned).player("anna").hand.count(HORDE))
+        val turn2 = nextTurn(crowned, committing = emptySet())
+
+        assertEquals(1 + 1, turn2.player("anna").hand.count(HORDE)) // turn 1 + income, no Crown
+    }
+
+    @Test
+    fun `the Famous Crown pays again once its owner fights again`() {
+        val satOut = nextTurn(withCrown(startedGame(NO_ARTIFACTS), "anna"), committing = emptySet())
+        val hordeAfterSittingOut = satOut.player("anna").hand.count(HORDE)
+
+        val fought = nextTurn(satOut, committing = setOf("anna"))
+
+        // anna wins alone and loses nothing; then income 1 + Crown 1
+        assertEquals(hordeAfterSittingOut + 1 + 1, fought.player("anna").hand.count(HORDE))
+    }
+
+    @Test
+    fun `the Famous Crown's extra Horde come from the config`() {
+        val crowned = withCrown(startedGame(GameConfig(crownHorde = 3, artifacts = emptyList())), "anna")
+
+        assertEquals(1 + 1 + 3, nextTurn(crowned, committing = setOf("anna")).player("anna").hand.count(HORDE))
     }
 
     private fun withCrown(game: Game, name: String) =
         game.copy(players = game.players + (name to game.player(name).copy(artifacts = setOf(FAMOUS_CROWN))))
 
-    /** Everyone readies and commits nothing: a battle without a winner, then the next turn's income. */
-    private fun nextTurn(game: Game): Game {
+    /** Everyone readies; those in [committing] commit 1 Horde, the rest nothing; then the next turn's income. */
+    private fun nextTurn(game: Game, committing: Set<String> = emptySet()): Game {
         val ready = game.players.keys.fold(game) { g, name -> g.ready(name) }
-        return ready.players.keys.fold(ready) { g, name -> g.commitArmy(name, Army()) }
+        return ready.players.keys.fold(ready) { g, name ->
+            g.commitArmy(name, if (name in committing) Army.of(HORDE to 1) else Army())
+        }
     }
 
     private fun resources(hand: Hand) = ResourceType.entries.sumOf { hand.count(it) }

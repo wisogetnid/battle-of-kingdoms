@@ -106,7 +106,10 @@ private fun prize(config: GameConfig) = section("prize") {
         rows = listOf(
             listOf("Resilient Banner", "Your casualties always round down, win or lose."),
             listOf("Horn of Frenzy", "Every Horde in your army gets +${config.frenzyBonus} in every duel."),
-            listOf("Famous Crown", "${config.crownHorde} extra Horde in every turn's income."),
+            listOf(
+                "Famous Crown",
+                "${config.crownHorde} extra Horde in your income after every battle you committed creatures to.",
+            ),
             listOf("Transmuter Stone", "Once per turn during build-up, swap one resource for a random one of the other two kinds."),
         ),
     )

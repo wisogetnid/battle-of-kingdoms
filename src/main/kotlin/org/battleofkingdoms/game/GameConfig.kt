@@ -18,7 +18,7 @@ data class GameConfig(
     val tier2VsCounteredTier2: Int = 2,
     val victoryPointsPerBattle: Int = 1,
     val victoryPointsToWin: Int = 3,
-    /** The Famous Crown's extra Horde per turn. */
+    /** The Famous Crown's extra Horde after each battle its owner committed creatures to. */
     val crownHorde: Int = 1,
     /** The Horn of Frenzy's extra strength per Horde in every duel. */
     val frenzyBonus: Int = 1,

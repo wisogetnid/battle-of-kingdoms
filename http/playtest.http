@@ -5,7 +5,8 @@
 # and the tier-1 and tier-2 units it counters; tier 2 +4 against Horde and the tier-1 unit it counters, +2
 # against any other tier-1 unit and the tier-2 unit it counters. Only the best bonus counts.
 # The highest score wins; a tie at the top goes to whoever committed more creatures.
-# A winner draws an artifact and takes it or the VP. First to 3 VP wins; ben does in battle 5.
+# A winner draws an artifact and takes it or the VP. The Famous Crown pays only after a battle its
+# owner committed to. First to 3 VP wins; ben does in battle 5.
 @host = http://localhost:8080
 
 ### Create a game for 3 players; anna hosts
@@ -316,7 +317,10 @@ Content-Type: application/json
 
 ### ── Turn 5: build-up ──────────────────────────────────────────────
 # Hands: anna Sword + Horde + 2 Iron + 2 Wood, ben Knight + Bow + Horde + Essence + 3 Iron,
-# cleo Sword + 4 Horde + 3 Iron + 3 Wood. ben needs 1 more VP.
+# cleo Sword + 3 Horde + 3 Iron + 3 Wood. ben needs 1 more VP.
+
+### cleo's view: she sat out battle 4, so the Famous Crown paid her no extra Horde this turn
+GET {{host}}/games/{{gameId}}?player=cleo
 
 ### anna upgrades her Sword into a Knight
 POST {{host}}/games/{{gameId}}/players/anna/upgrades

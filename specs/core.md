@@ -69,7 +69,8 @@ WAITING_FOR_PLAYERS ──(game full)──▶ BUILD_UP ──(all ready)──�
 ```
 
 1. **Income** (start of every turn): each player receives `baseCreaturesPerTurn` Horde and
-   `resourcesPerTurn` resources, plus `crownHorde` Horde if they own the Famous Crown. On turn 1,
+   `resourcesPerTurn` resources, plus `crownHorde` Horde if they own the Famous Crown and
+   committed at least one creature in the last battle. On turn 1,
    each player additionally receives `startingHorde` Horde (0 by default, so turn 1 deals
    1 Horde and 2 resources).
 2. **Build-up:** a player may trade and upgrade any number of times, in any order, then marks
@@ -186,7 +187,7 @@ face down.
 |---|---|
 | **Resilient Banner** | Casualties always round down: `floor(n / 2)`, win or lose. |
 | **Horn of Frenzy** | Each Horde in the owner's army gets +`frenzyBonus` (1) strength in every duel, on top of its attack (a Horde has no bonuses). |
-| **Famous Crown** | `crownHorde` (1) extra Horde in every turn's income. |
+| **Famous Crown** | `crownHorde` (1) extra Horde in the income after every battle its owner committed creatures to. Sitting a battle out earns nothing. |
 | **Transmuter Stone** | Once per turn, during build-up before ready: swap one resource from the hand for one of the two other kinds, drawn uniformly at random with the seeded `Random`. |
 
 | Committed (n) | Won? | No artifact | Banner |
@@ -328,6 +329,17 @@ duels only tied a player who won one duel big and lost the other.
 Both also push back against an army made only of a few elite units. Config gains
 `tier1VsCounteredTier2`; nothing else in the API changes.
 
+A third change followed from one more playtest, where a Famous Crown taken in battle 2 fed an
+army that sat out two battles and then won every duel in the fifth.
+
+| Area | Before | Now |
+|---|---|---|
+| Famous Crown | `crownHorde` extra Horde in every turn's income | only after a battle its owner committed creatures to |
+
+Why: the Crown was the one artifact that paid its owner just as well for sitting out as for
+fighting, so it rewarded hoarding. Now it pays for fighting, and a small blocking commit
+costs its owner nothing.
+
 ## Architecture
 Three layers; dependencies point downwards only.
 ```
@@ -421,7 +433,8 @@ The routing layer maps `RuleViolation` → 400, `WrongPhase` / `AlreadyActed` /
   that opponent, duel margins summed into scores that add up to 0, winner / tie / all-zero /
   single committer, a tie at the top broken by more committed creatures and a full tie, a tie giving nothing and the next battle still worth 1, floor/ceil
   losses, every row of the artifact casualty table, random casualties with a fixed seed,
-  equal income for everyone, the Famous Crown's extra Horde from the turn after it's taken,
+  equal income for everyone, the Famous Crown's extra Horde from the turn after it's taken and
+  only after a battle its owner committed to,
   the Horn of Frenzy's bonus for its owner's Horde only, the
   1/3 resource draw, the draw only with a winner and a non-empty stack, taking the artifact
   vs taking the VP, a declined artifact going back, an empty stack giving the VP without a
@@ -482,7 +495,7 @@ The routing layer maps `RuleViolation` → 400, `WrongPhase` / `AlreadyActed` /
 None that block this iteration. To watch in play:
 - Is any artifact worth a VP? If everyone always takes the VP, the effects are too weak; if
   everyone always takes the artifact, games drag.
-- Does the Famous Crown snowball like renown did, now that it costs a VP?
+- Does the Famous Crown snowball like renown did, now that it costs a VP and pays only for fighting?
 - Does the Horn of Frenzy make all-Horde armies too strong against tier-1 units?
 - Does the private knowledge of a declined artifact change anyone's later choice?
 - With tier 2 at +4 against Horde, does any Horde in an army become a liability, so armies
